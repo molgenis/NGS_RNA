@@ -150,8 +150,7 @@ function checkIfFinished(){
 			exit 1
 		fi
 	done
-	log "${_projectName} test succeeded!"
-	
+	log "${_projectName} test ended."
 }
 
 # ========================
@@ -187,7 +186,7 @@ mv -v "${_generatedScriptsFolder}/${SAMPLESHEET}"{.tmp,}
 cd "${_generatedScriptsFolder}/"
 perl -pi -e "s|parameters.\\\$\\{host\\}|parameters.${headnode}|g" generate_template.sh
 workflowType=$(basename "${WORKFLOW}" .csv)   # workflow_GD
-workflowType="${name#workflow_}"              # GD
+workflowType="${workflowType#workflow_}"      # GD
 
 bash generate_template.sh -c "${EBROOTNGS_RNA}/create_external_samples_ngs_projects_workflow.csv" -g umcg-atd -p "${SAMPLESHEET%.csv}" -w "${_generatedScriptsFolder}" -f "${SAMPLESHEET%.csv}" -t "${TMP}" -o "${workflowType}"
 
