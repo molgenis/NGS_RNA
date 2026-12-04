@@ -42,12 +42,12 @@ Usage:
 	test_pipeline.sh --samplesheet <file> --workflow <file> --outdir <dir>
 
 Required arguments:
-	-s, --samplesheet		Path to samplesheet CSV
-	-w, --workflow			Path to workflow CSV
-	-o, --outdir				Output directory
+	-s, --samplesheet	Path to samplesheet CSV
+	-w, --workflow		Path to workflow CSV
+	-o, --outdir		Output directory
 
 Optional:
-	-h, --help					Show this help
+	-h, --help		Show this help
 
 Example:
 		test_pipeline.sh \\
@@ -128,7 +128,8 @@ function checkIfFinished(){
 	local _projectName="${1}"
 	count=0
 	minutes=0
-	while [ ! -f "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ]
+	while [ ! -e "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ] && \
+	      [ ! -e "/groups/${GROUP}/${TMP}/logs/${_projectName}/run01.pipeline.failed" ]
 	do
 
 		log "${_projectName} is not finished in $minutes minutes, sleeping for 1 minutes"
@@ -149,8 +150,7 @@ function checkIfFinished(){
 			exit 1
 		fi
 	done
-	log "${_projectName} test succeeded!"
-	
+	log "${_projectName} test ended."
 }
 
 # ========================
@@ -185,8 +185,10 @@ perl -p -e "s|${_sheetName}|${_projectName}|g" "${_generatedScriptsFolder}/${SAM
 mv -v "${_generatedScriptsFolder}/${SAMPLESHEET}"{.tmp,}
 cd "${_generatedScriptsFolder}/"
 perl -pi -e "s|parameters.\\\$\\{host\\}|parameters.${headnode}|g" generate_template.sh
+workflowType=$(basename "${WORKFLOW}" .csv)   # workflow_GD
+workflowType="${workflowType#workflow_}"      # GD
 
-bash generate_template.sh -c "${EBROOTNGS_RNA}/create_external_samples_ngs_projects_workflow.csv" -g umcg-atd -p "${SAMPLESHEET%.csv}" -w "${_generatedScriptsFolder}" -f "${SAMPLESHEET%.csv}" -t "${TMP}"
+bash generate_template.sh -c "${EBROOTNGS_RNA}/create_external_samples_ngs_projects_workflow.csv" -g umcg-atd -p "${SAMPLESHEET%.csv}" -w "${_generatedScriptsFolder}" -f "${SAMPLESHEET%.csv}" -t "${TMP}" -o "${workflowType}"
 
 cd scripts
 

@@ -24,6 +24,7 @@ fi
 
 groupName="umcg-atd" # "${3}"
 workDir="/groups/${groupName}/${tmpdirectory}/tmp/NGS_RNA/betaAutotest"
+logsDir="/groups/${groupName}/${tmpdirectory}/logs/"
 pipelineDir="${workDir}/NGS_RNA"
 projectsDir="/groups/${groupName}/${tmpdirectory}/projects/NGS_RNA/"
 TruthSetDir="${pipelineDir}/test/results"
@@ -48,15 +49,15 @@ Usage:
 	./run_tests.sh [options]
 
 Options:
-	-t, --tests				Comma-separated list of tests
-										example: PlatinumSubset_pe_hg38_workflow_STAR
+	-t, --tests              Comma-separated list of tests
+			         example: PlatinumSubset_pe_hg38_workflow_STAR
 
-	-s, --samplesheet Filter by sample name
-										example: PlatinumSubset_GRCh37_PE
-	-w, --workflow		Filter by workflow
-										example: STAR, GD
+	-s, --samplesheet        Filter by samplesheet name
+                                 example: PlatinumSubset_GRCh37_PE
+	-w, --workflow           Filter by workflow
+                                 example: STAR, GD
 	-p, --pullrequestid NR
-	-h, --help			 	Show this help message
+	-h, --help               Show this help message
 
 Examples:
 	# Run all tests
@@ -169,6 +170,7 @@ function prepareEnv (){
 	#cleanup
 	rm -rf "${workDir:-}"*
 	rm -rf "${projectsDir:-}"PlatinumSubset_*
+	rm -rf "${logsDir:-}"PlatinumSubset_*
 	mkdir -p "${pipelineDir}"
 	mkdir -p "${runDir}"
 
@@ -321,7 +323,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 			echo "FAIL: ${test_name} >> "${outdir}/diff.txt""
 		fi
 		# safe the test outcome in 'status' 
-		if [[ -s "${outdir}/diff.txt" ]]; then
+		if [[ -e "${outdir}/diff.txt" ]]; then
 			echo "FAIL" > "${outdir}/status"
 		else
 			echo "PASS" > "${outdir}/status"
