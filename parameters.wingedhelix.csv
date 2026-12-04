@@ -26,7 +26,6 @@ htseqVersion,HTSeq/0.12.3-${GCCcoreVersion}-Python-3.10.4
 htsLibVersion,HTSlib/1.16-${GCCcoreVersion}
 pythonVersion,Python/3.10.4-${GCCcoreVersion}-bare
 gatkVersion,GATK/4.2.4.1-Java-8-LTS
-#multiqcVersion,multiqc_v1.12.sif
 multiqcVersion,multiqc/1.35-${GCCcoreVersion}
 starVersion,STAR/2.7.9a-GCC-11.3.0
 picardJar,picard.jar
