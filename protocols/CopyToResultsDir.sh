@@ -55,7 +55,7 @@ mkdir -p "${projectResultsDir}/qcmetrics"
 
 # Copy fastQC output to results directory
 
-	rsync -av "${projectQcDir}/"* "${projectResultsDir}/fastqc/"
+	mv "${projectQcDir}/"* "${projectResultsDir}/fastqc/"
 
 # Copy BAM plus index plus md5 sum to results directory
 
