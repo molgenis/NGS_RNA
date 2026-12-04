@@ -133,13 +133,13 @@ function checkIfFinished(){
 
 		log "${_projectName} is not finished in $minutes minutes, sleeping for 1 minutes"
 		sleep 60
-		minutes=$((minutes+2))
+		minutes=$((minutes+1))
 
 		count=$((count+2))
-		if [[ "${count}" -eq 35 ]]
+		if [[ "${count}" -ge 35 ]]
 		then
 			log "the test was not finished within 35 minutes, let's kill it"
-				for i in "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/"*".sh"
+				for i in "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/s"*".sh"
 			do
 				if [[ ! -f "${i}.finished" ]]
 				then
