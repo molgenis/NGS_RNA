@@ -84,10 +84,11 @@ _EOF
 
 # generate multiqc QC rapport
 
-singularity exec --bind "${intermediateDir}:/intermediateDir,${projectResultsDir}:/projectResultsDir" "${sifDir}${multiqcVersion}" \
-multiqc -c "/intermediateDir/${project}_QC_config.yaml" \
--f "/intermediateDir/" \
--o "/projectResultsDir/"
+ml "${multiqcVersion}"
+
+multiqc -c "/${intermediateDir}/${project}_QC_config.yaml" \
+-f "/${intermediateDir}" \
+-o "/${projectResultsDir}"
 
 mv "${projectResultsDir}/multiqc_report.html" "${projectResultsDir}/${project}_multiqc_report.html"
 
