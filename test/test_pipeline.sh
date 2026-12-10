@@ -24,7 +24,7 @@ if [[ "${host}" == tl-* ]]
 then
 	TMP="tmp08"
 	headnode=talos
-elif [[ "${host}" == hyperchicken ]]
+elif [[ "${host}" == hc-* ]]
 then
 	TMP="tmp09"
 	headnode=hyperchicken
