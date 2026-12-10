@@ -170,9 +170,9 @@ _generatedScriptsFolder="${WORKDIR}/generatedscripts"
 rm -rfv "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}"
 rm -rfv "/groups/${GROUP}/${TMP}/tmp/NGS_RNA/${_projectName}"
 rm -rfv "/groups/${GROUP}/${TMP}/tmp/NGS_RNA/betaAutotest/runs/${_projectName}"
-mkdir -p	"${WORKDIR}"/generatedscripts
+mkdir -p -m 2770 "${WORKDIR}"/generatedscripts
 #mkdir -p	"${WORKDIR}/rawdata/ngs/MY_TEST_BAM_PROJECT"
-mkdir -p	"/groups/${GROUP}/${TMP}/rawdata/ngs/MY_TEST_BAM_PROJECT"
+mkdir -p -m 2770 "/groups/${GROUP}/${TMP}/rawdata/ngs/MY_TEST_BAM_PROJECT"
 
 rsync -r --verbose --recursive --links --no-perms --times --group --no-owner --devices --specials "${PIPELINE}/test/rawdata/MY_TEST_BAM_PROJECT/"SRR1552906[249]_[12].fq.gz "/groups/${GROUP}/${TMP}/rawdata/ngs/MY_TEST_BAM_PROJECT/"
 
@@ -202,9 +202,6 @@ bash CreateExternSamplesProjects_0.sh
 cd "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/"
 	
 # reduce runtime 
-#perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkHaplotypeCallerGvcf_*.sh
-#perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkGenotypeGvcf_*.sh
-#perl -pi -e 's|rsync -av .*.vip|#rsync -av .*.vip|g' s*_CopyToResultsDir_*.sh
 perl -pi -e 's|mem 60gb|mem 40gb|' *.sh
 #perl -pi -e 's|mem 30gb|mem 10gb|' *.sh
 #perl -pi -e 's|mem 17gb|mem 5gb|' *.sh

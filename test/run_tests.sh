@@ -166,13 +166,12 @@ function should_run_test() {
 	return 0
 }
 
-function prepareEnv (){
+function prepareEnv() {
+	local test_name ="${1:?empty}"
 	#cleanup
-	rm -rf "${workDir:-}"*
-	rm -rf "${projectsDir:-}"PlatinumSubset_*
-	rm -rf "${logsDir:-}"PlatinumSubset_*
-	mkdir -p "${pipelineDir}"
-	mkdir -p "${runDir}"
+	rm -rf "${workDir:?empty}"*
+	mkdir -p -m 2770 "${pipelineDir}"
+	mkdir -p -m 2770 "${runDir}"
 
 	# EXTRA STEP TO GET THE DATA ON THE MACHINE
 	cd "${workDir}"
@@ -186,6 +185,14 @@ function prepareEnv (){
 	COMMIT=$(git rev-parse refs/remotes/origin/pr/"${PULLREQUEST}"/merge^{commit})
 	echo "checkout commit: COMMIT"
 	git checkout -f "${COMMIT}"
+}
+
+function prepareTestDir() {
+	local test_name ="${1:?empty}}"
+	#cleanup and create runDir
+	rm -rf "${projectsDir:?empty}/${test_name}"
+	rm -rf "${logsDir:?empty}/${test_name}"
+	mkdir -p -m 2770 "${runDir}/${test_name}"
 }
 
 function job_running() {
@@ -240,7 +247,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		test_name="${name}_${wf_name}"
 		outdir="${runDir}/${test_name}"
 
-		mkdir -p "${outdir}"
+		prepareTestDir "${test_name}"
 
 		echo "Submitting ${test_name}"
 		echo "sbatch --parsable --job-name="${test_name}" --output=${outdir}/%x-%j.out --error=${outdir}/%x-%j.err ${pipelineDir}/test/test_pipeline.sh --samplesheet ${sheet} --workflow ${wf} --workdir ${outdir} --pipeline ${pipelineDir}"
