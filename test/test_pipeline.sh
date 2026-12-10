@@ -202,10 +202,10 @@ bash CreateExternSamplesProjects_0.sh
 cd "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/"
 	
 # reduce runtime 
-perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkHaplotypeCallerGvcf_*.sh
-perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkGenotypeGvcf_*.sh
-perl -pi -e 's|rsync -av .*.vip|#rsync -av .*.vip|g' s*_CopyToResultsDir_*.sh
-#perl -pi -e 's|mem 40gb|mem 10gb|' *.sh
+#perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkHaplotypeCallerGvcf_*.sh
+#perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkGenotypeGvcf_*.sh
+#perl -pi -e 's|rsync -av .*.vip|#rsync -av .*.vip|g' s*_CopyToResultsDir_*.sh
+perl -pi -e 's|mem 60gb|mem 40gb|' *.sh
 #perl -pi -e 's|mem 30gb|mem 10gb|' *.sh
 #perl -pi -e 's|mem 17gb|mem 5gb|' *.sh
 #perl -pi -e 's|mem 20gb|mem 5gb|' *.sh
