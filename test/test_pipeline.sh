@@ -20,11 +20,11 @@ GROUP='umcg-atd'
 
 host=$(hostname -s)
 
-if [[ "${host}" == tl-* ]]
+if [[ "${host}" == lt-* || "${host}" == lifter ]]
 then
 	TMP="tmp08"
-	headnode=talos
-elif [[ "${host}" == hc-* ]]
+	headnode=lifter
+elif [[ "${host}" == hc-* || "${host}" == hyperchicken ]]
 then
 	TMP="tmp09"
 	headnode=hyperchicken
