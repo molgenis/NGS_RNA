@@ -20,7 +20,7 @@ GROUP='umcg-atd'
 
 host=$(hostname -s)
 
-if [[ "${host}" == talos ]]
+if [[ "${host}" == tl-* ]]
 then
 	TMP="tmp08"
 	headnode=talos
@@ -128,18 +128,23 @@ function checkIfFinished(){
 	local _projectName="${1}"
 	count=0
 	minutes=0
-	while [ ! -e "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ] && \
-	      [ ! -e "/groups/${GROUP}/${TMP}/logs/${_projectName}/run01.pipeline.failed" ]
+	while [ ! -e "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ]
 	do
 
-		log "${_projectName} is not finished in $minutes minutes, sleeping for 1 minutes"
+		if [ ! -e "/groups/${GROUP}/${TMP}/logs/${_projectName}/run01.pipeline.failed" ]
+		then
+			log "${_projectName} status is failed"
+			exit 1
+		fi
+
+		log "${_projectName} is not finished in ${minutes} minutes, sleeping for 1 minutes"
 		sleep 60
 		minutes=$((minutes+1))
 
-		count=$((count+2))
-		if [[ "${count}" -ge 35 ]]
+		count=$((count+1))
+		if [[ "${count}" -ge 20 ]]
 		then
-			log "the test was not finished within 35 minutes, let's kill it"
+			log "the test was not finished within 20 minutes, let's kill it"
 				for i in "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/s"*".sh"
 			do
 				if [[ ! -f "${i}.finished" ]]
