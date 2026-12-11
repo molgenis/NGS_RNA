@@ -49,13 +49,13 @@ Usage:
 	./run_tests.sh [options]
 
 Options:
-	-t, --tests              Comma-separated list of tests
-			         example: PlatinumSubset_pe_hg38_workflow_STAR
+	-t, --tests				Comma-separated list of tests
+			        			example: PlatinumSubset_pe_hg38_workflow_STAR
 
 	-s, --samplesheet        Filter by samplesheet name
-                                 example: PlatinumSubset_GRCh37_PE
+                                example: PlatinumSubset_GRCh37_PE
 	-w, --workflow           Filter by workflow
-                                 example: STAR, GD
+                                example: STAR, GD
 	-p, --pullrequestid NR
 	-h, --help               Show this help message
 
@@ -167,7 +167,6 @@ function should_run_test() {
 }
 
 function prepareEnv() {
-	local test_name ="${1:?empty}"
 	#cleanup
 	rm -rf "${workDir:?empty}"*
 	mkdir -p -m 2770 "${pipelineDir}"
@@ -188,7 +187,7 @@ function prepareEnv() {
 }
 
 function prepareTestDir() {
-	local test_name ="${1:?empty}}"
+	local test_name="${1:?empty}"
 	#cleanup and create runDir
 	rm -rf "${projectsDir:?empty}/${test_name}"
 	rm -rf "${logsDir:?empty}/${test_name}"
