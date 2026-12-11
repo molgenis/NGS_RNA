@@ -131,9 +131,9 @@ function checkIfFinished(){
 	while [ ! -e "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ]
 	do
 
-		if [ ! -e "/groups/${GROUP}/${TMP}/logs/${_projectName}/run01.pipeline.failed" ]
+		if [ -e "/groups/${GROUP}/${TMP}/logs/${_projectName}/run01.pipeline.failed" ]
 		then
-			log "${_projectName} status is failed"
+			log "${_projectName} status is failed."
 			exit 1
 		fi
 

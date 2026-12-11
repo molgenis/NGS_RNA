@@ -49,15 +49,15 @@ Usage:
 	./run_tests.sh [options]
 
 Options:
-	-t, --tests				Comma-separated list of tests
-			        			example: PlatinumSubset_pe_hg38_workflow_STAR
+	-t, --tests			Comma-separated list of tests
+						example: PlatinumSubset_pe_hg38_workflow_STAR
 
-	-s, --samplesheet        Filter by samplesheet name
-                                example: PlatinumSubset_GRCh37_PE
-	-w, --workflow           Filter by workflow
-                                example: STAR, GD
+	-s, --samplesheet		Filter by samplesheet name
+								example: PlatinumSubset_GRCh37_PE
+	-w, --workflow			Filter by workflow
+								example: workflow_STAR, workflow_GD
 	-p, --pullrequestid NR
-	-h, --help               Show this help message
+	-h, --help				Show this help message
 
 Examples:
 	# Run all tests
