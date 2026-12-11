@@ -20,11 +20,11 @@ GROUP='umcg-atd'
 
 host=$(hostname -s)
 
-if [[ "${host}" == talos ]]
+if [[ "${host}" == lt-* || "${host}" == lifter ]]
 then
 	TMP="tmp08"
-	headnode=talos
-elif [[ "${host}" == hyperchicken ]]
+	headnode=lifter
+elif [[ "${host}" == hc-* || "${host}" == hyperchicken ]]
 then
 	TMP="tmp09"
 	headnode=hyperchicken
@@ -42,12 +42,12 @@ Usage:
 	test_pipeline.sh --samplesheet <file> --workflow <file> --outdir <dir>
 
 Required arguments:
-	-s, --samplesheet		Path to samplesheet CSV
-	-w, --workflow			Path to workflow CSV
-	-o, --outdir				Output directory
+	-s, --samplesheet	Path to samplesheet CSV
+	-w, --workflow		Path to workflow CSV
+	-o, --outdir		Output directory
 
 Optional:
-	-h, --help					Show this help
+	-h, --help		Show this help
 
 Example:
 		test_pipeline.sh \\
@@ -128,17 +128,23 @@ function checkIfFinished(){
 	local _projectName="${1}"
 	count=0
 	minutes=0
-	while [ ! -f "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ]
+	while [ ! -e "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/pipeline.finished" ]
 	do
 
-		log "${_projectName} is not finished in $minutes minutes, sleeping for 1 minutes"
+		if [ -e "/groups/${GROUP}/${TMP}/logs/${_projectName}/run01.pipeline.failed" ]
+		then
+			log "${_projectName} status is failed."
+			exit 1
+		fi
+
+		log "${_projectName} is not finished in ${minutes} minutes, sleeping for 1 minutes"
 		sleep 60
 		minutes=$((minutes+1))
 
-		count=$((count+2))
-		if [[ "${count}" -ge 35 ]]
+		count=$((count+1))
+		if [[ "${count}" -ge 20 ]]
 		then
-			log "the test was not finished within 35 minutes, let's kill it"
+			log "the test was not finished within 20 minutes, let's kill it"
 				for i in "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/s"*".sh"
 			do
 				if [[ ! -f "${i}.finished" ]]
@@ -149,8 +155,7 @@ function checkIfFinished(){
 			exit 1
 		fi
 	done
-	log "${_projectName} test succeeded!"
-	
+	log "${_projectName} test ended."
 }
 
 # ========================
@@ -165,9 +170,9 @@ _generatedScriptsFolder="${WORKDIR}/generatedscripts"
 rm -rfv "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}"
 rm -rfv "/groups/${GROUP}/${TMP}/tmp/NGS_RNA/${_projectName}"
 rm -rfv "/groups/${GROUP}/${TMP}/tmp/NGS_RNA/betaAutotest/runs/${_projectName}"
-mkdir -p	"${WORKDIR}"/generatedscripts
+mkdir -p -m 2770 "${WORKDIR}"/generatedscripts
 #mkdir -p	"${WORKDIR}/rawdata/ngs/MY_TEST_BAM_PROJECT"
-mkdir -p	"/groups/${GROUP}/${TMP}/rawdata/ngs/MY_TEST_BAM_PROJECT"
+mkdir -p -m 2770 "/groups/${GROUP}/${TMP}/rawdata/ngs/MY_TEST_BAM_PROJECT"
 
 rsync -r --verbose --recursive --links --no-perms --times --group --no-owner --devices --specials "${PIPELINE}/test/rawdata/MY_TEST_BAM_PROJECT/"SRR1552906[249]_[12].fq.gz "/groups/${GROUP}/${TMP}/rawdata/ngs/MY_TEST_BAM_PROJECT/"
 
@@ -185,8 +190,10 @@ perl -p -e "s|${_sheetName}|${_projectName}|g" "${_generatedScriptsFolder}/${SAM
 mv -v "${_generatedScriptsFolder}/${SAMPLESHEET}"{.tmp,}
 cd "${_generatedScriptsFolder}/"
 perl -pi -e "s|parameters.\\\$\\{host\\}|parameters.${headnode}|g" generate_template.sh
+workflowType=$(basename "${WORKFLOW}" .csv)   # workflow_GD
+workflowType="${workflowType#workflow_}"      # GD
 
-bash generate_template.sh -c "${EBROOTNGS_RNA}/create_external_samples_ngs_projects_workflow.csv" -g umcg-atd -p "${SAMPLESHEET%.csv}" -w "${_generatedScriptsFolder}" -f "${SAMPLESHEET%.csv}" -t "${TMP}"
+bash generate_template.sh -c "${EBROOTNGS_RNA}/create_external_samples_ngs_projects_workflow.csv" -g umcg-atd -p "${SAMPLESHEET%.csv}" -w "${_generatedScriptsFolder}" -f "${SAMPLESHEET%.csv}" -t "${TMP}" -o "${workflowType}"
 
 cd scripts
 
@@ -195,10 +202,7 @@ bash CreateExternSamplesProjects_0.sh
 cd "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/"
 	
 # reduce runtime 
-perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkHaplotypeCallerGvcf_*.sh
-perl -pi -e 's|-ERC GVCF|-L 1:17383226-183837051 \\\n  -ERC GVCF|' s*_GatkGenotypeGvcf_*.sh
-perl -pi -e 's|rsync -av .*.vip|#rsync -av .*.vip|g' s*_CopyToResultsDir_*.sh
-#perl -pi -e 's|mem 40gb|mem 10gb|' *.sh
+perl -pi -e 's|mem 60gb|mem 40gb|' *.sh
 #perl -pi -e 's|mem 30gb|mem 10gb|' *.sh
 #perl -pi -e 's|mem 17gb|mem 5gb|' *.sh
 #perl -pi -e 's|mem 20gb|mem 5gb|' *.sh
