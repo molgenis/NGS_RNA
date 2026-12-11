@@ -9,7 +9,7 @@ declare -A JOBID_TO_TEST
 
 host=$(hostname -s)
 
-if [[ "${host}" == "talos" ]]
+if [[ "${host}" == "lifter" ]]
 then
 	tmpdirectory="tmp08" # "${2}"
 	prm="prm08"
