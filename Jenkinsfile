@@ -1,7 +1,7 @@
 def finished_first = null
 
 parallel(
-    Talos: {
+    Lifter: {
         node {
             try {
             	stage ('Checkout') {
@@ -9,13 +9,13 @@ parallel(
 				}
     				stage ('Automated test') {
         
-        				echo "Copy test from repo to molgenis home on Talos"
-        				sh "sudo scp test/run_tests.sh reception+talos:/home/umcg-molgenis/"
+        				echo "Copy test from repo to molgenis home on lifter"
+        				sh "sudo scp test/run_tests.sh lt-portal+lifter:/home/umcg-molgenis/"
         
-        				echo "Login to Talos"
+        				echo "Login to Lifter"
 	    
 				sh '''
-            			sudo ssh -tt reception+talos 'exec bash -l << 'ENDSSH'
+            			sudo ssh -tt lt-portal+lifter 'exec bash -l << 'ENDSSH'
 	    					echo "Starting automated test"
 					bash /home/umcg-molgenis/run_tests.sh -p '''+env.CHANGE_ID+'''
 ENDSSH'
@@ -23,11 +23,11 @@ ENDSSH'
 	}
 
                 if (finished_first == null) {
-                    finished_first = 'Talos'
+                    finished_first = 'Lifter'
                     echo "finished_first: ${finished_first}"
                 }
             } catch (e) {
-                echo "Talos failed"
+                echo "Filter failed"
             }
         }
     },

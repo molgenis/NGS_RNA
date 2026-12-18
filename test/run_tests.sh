@@ -9,7 +9,7 @@ declare -A JOBID_TO_TEST
 
 host=$(hostname -s)
 
-if [[ "${host}" == "talos" ]]
+if [[ "${host}" == "lifter" ]]
 then
 	tmpdirectory="tmp08" # "${2}"
 	prm="prm08"
@@ -24,6 +24,7 @@ fi
 
 groupName="umcg-atd" # "${3}"
 workDir="/groups/${groupName}/${tmpdirectory}/tmp/NGS_RNA/betaAutotest"
+logsDir="/groups/${groupName}/${tmpdirectory}/logs/"
 pipelineDir="${workDir}/NGS_RNA"
 projectsDir="/groups/${groupName}/${tmpdirectory}/projects/NGS_RNA/"
 TruthSetDir="${pipelineDir}/test/results"
@@ -48,15 +49,15 @@ Usage:
 	./run_tests.sh [options]
 
 Options:
-	-t, --tests				Comma-separated list of tests
-										example: PlatinumSubset_pe_hg38_workflow_STAR
+	-t, --tests			Comma-separated list of tests
+						example: PlatinumSubset_pe_hg38_workflow_STAR
 
-	-s, --samplesheet Filter by sample name
-										example: PlatinumSubset_GRCh37_PE
-	-w, --workflow		Filter by workflow
-										example: STAR, GD
+	-s, --samplesheet		Filter by samplesheet name
+								example: PlatinumSubset_GRCh37_PE
+	-w, --workflow			Filter by workflow
+								example: workflow_STAR, workflow_GD
 	-p, --pullrequestid NR
-	-h, --help			 	Show this help message
+	-h, --help				Show this help message
 
 Examples:
 	# Run all tests
@@ -165,12 +166,11 @@ function should_run_test() {
 	return 0
 }
 
-function prepareEnv (){
+function prepareEnv() {
 	#cleanup
-	rm -rf "${workDir:-}"*
-	rm -rf "${projectsDir:-}"PlatinumSubset_*
-	mkdir -p "${pipelineDir}"
-	mkdir -p "${runDir}"
+	rm -rf "${workDir:?empty}"*
+	mkdir -p -m 2770 "${pipelineDir}"
+	mkdir -p -m 2770 "${runDir}"
 
 	# EXTRA STEP TO GET THE DATA ON THE MACHINE
 	cd "${workDir}"
@@ -184,6 +184,14 @@ function prepareEnv (){
 	COMMIT=$(git rev-parse refs/remotes/origin/pr/"${PULLREQUEST}"/merge^{commit})
 	echo "checkout commit: COMMIT"
 	git checkout -f "${COMMIT}"
+}
+
+function prepareTestDir() {
+	local test_name="${1:?empty}"
+	#cleanup and create runDir
+	rm -rf "${projectsDir:?empty}/${test_name}"
+	rm -rf "${logsDir:?empty}/${test_name}"
+	mkdir -p -m 2770 "${runDir}/${test_name}"
 }
 
 function job_running() {
@@ -238,12 +246,12 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		test_name="${name}_${wf_name}"
 		outdir="${runDir}/${test_name}"
 
-		mkdir -p "${outdir}"
+		prepareTestDir "${test_name}"
 
 		echo "Submitting ${test_name}"
-		echo "sbatch --parsable --job-name="${test_name}" --constraint="${prm}" --output=${outdir}/%x-%j.out --error=${outdir}/%x-%j.err ${pipelineDir}/test/test_pipeline.sh --samplesheet ${sheet} --workflow ${wf} --workdir ${outdir} --pipeline ${pipelineDir}"
+		echo "sbatch --parsable --job-name="${test_name}" --output=${outdir}/%x-%j.out --error=${outdir}/%x-%j.err ${pipelineDir}/test/test_pipeline.sh --samplesheet ${sheet} --workflow ${wf} --workdir ${outdir} --pipeline ${pipelineDir}"
 
-		jobid=$(sbatch --parsable --job-name="${test_name}" --constraint="${prm}" --output="${outdir}/%x-%j.out" --error="${outdir}/%x-%j.err" ${pipelineDir}/test/test_pipeline.sh \
+		jobid=$(sbatch --parsable --job-name="${test_name}" --output="${outdir}/%x-%j.out" --error="${outdir}/%x-%j.err" ${pipelineDir}/test/test_pipeline.sh \
 		--samplesheet "${sheet}" \
 		--workflow "${wf}" \
 		--workdir "${outdir}" \
@@ -321,7 +329,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 			echo "FAIL: ${test_name} >> "${outdir}/diff.txt""
 		fi
 		# safe the test outcome in 'status' 
-		if [[ -s "${outdir}/diff.txt" ]]; then
+		if [[ -e "${outdir}/diff.txt" ]]; then
 			echo "FAIL" > "${outdir}/status"
 		else
 			echo "PASS" > "${outdir}/status"
