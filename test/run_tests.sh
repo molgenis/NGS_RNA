@@ -132,6 +132,11 @@ function contains() {
 	return 1
 }
 
+#get fileList for results dir, exclude fastqs and bams.
+function list_files() {
+	(cd "${1}" && find . \( -name alignment -o -name fastqs -o -name fastqc \) -prune -o ! -type d -print | sort)
+}
+
 function get_slurm_state() {
 	local jobid="${1}"
 	local state=""
@@ -149,17 +154,17 @@ function should_run_test() {
 	local workflow="${2}"
 	local test_name="${sample}_${workflow}"
 
-	# filter op specifieke tests
+	# filter down on specific test
 	if [[ -n "${FILTER_TESTS}" ]]; then
 		contains "${test_name}" "${TEST_LIST[@]}" || return 1
 	fi
 
-	# filter op sample
+	# filter on sample
 	if [[ -n "${FILTER_SAMPLE}" ]]; then
 		contains "${sample}" "${SAMPLE_LIST[@]}" || return 1
 	fi
 
-	# filter op workflow
+	# filter on workflow
 	if [[ -n "${FILTER_WORKFLOW}" ]]; then
 		contains "${workflow}" "${WORKFLOW_LIST[@]}" || return 1
 	fi
@@ -249,13 +254,25 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		prepareTestDir "${test_name}"
 
 		echo "Submitting ${test_name}"
-		echo "sbatch --parsable --job-name="${test_name}" --output=${outdir}/%x-%j.out --error=${outdir}/%x-%j.err ${pipelineDir}/test/test_pipeline.sh --samplesheet ${sheet} --workflow ${wf} --workdir ${outdir} --pipeline ${pipelineDir}"
+		echo "sbatch --parsable \
+		--job-name="${test_name}" \
+		--output=${outdir}/%x-%j.out \
+		--error=${outdir}/%x-%j.err \
+		${pipelineDir}/test/test_pipeline.sh \
+		--samplesheet ${sheet} \
+		--workflow ${wf} \
+		--workdir ${outdir} \
+		--pipeline ${pipelineDir}"
 
-		jobid=$(sbatch --parsable --job-name="${test_name}" --output="${outdir}/%x-%j.out" --error="${outdir}/%x-%j.err" ${pipelineDir}/test/test_pipeline.sh \
+		jobid=$(sbatch --parsable \
+		--job-name="${test_name}" \
+		--output="${outdir}/%x-%j.out" \
+		--error="${outdir}/%x-%j.err" \
+		${pipelineDir}/test/test_pipeline.sh \
 		--samplesheet "${sheet}" \
 		--workflow "${wf}" \
 		--workdir "${outdir}" \
-		--pipeline ${pipelineDir})
+		--pipeline "${pipelineDir}")
 
 		JOBID_TO_TEST["${jobid}"]="${test_name}"
 		
@@ -301,22 +318,34 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		resultsDir="${projectsDir}/${test_name}/run01/results/"
 		truthBaseDir="${pipelineDir}/test/results/${name}/${wf_name}"
 		truthDir="${pipelineDir}/test/results/${name}/${wf_name}/truth"
+		reasons+=()
+		tested+=("${test_name}")
 
+		mkdir -p "${outdir}"
 		echo "Comparing ${test_name}"
 
+		#fetch filelist
+		truthList=$(list_files "${truthDir}")
+		resultslist=$(list_files "${resultsDir}")
+
 		# General check if all files if thruthDir are also in outputDir.
-		if rsync -rnc --delete \
-			--exclude='alignment' \
-			--exclude='fastqs' \
-			"${resultsDir}" "${truthDir}" | grep . > /dev/null
-		then     
-			echo "different" > "${outdir}/diff.txt"
-		else     
-			echo "ok"
+		if [[ ! -d "${resultsDir}" ]]; then
+			reasons+=("No results")
+		elif differ=$(diff <(echo "${truthList}") <(echo "${resultslist}")); then
+			printf '%s\t%s\t%s\n' "OutputDir-compare:" "PASS" "" > "${outdir}/tracker"
+		else
+			printf '%s\t%s\t%s\n' "OutputDir-compare:" "FAIL" "Results directories are different" > "${outdir}/tracker"
+			reasons+=("OutputDir-compare")
 		fi
 
 		# Diff README (with all pipeline version) remained the same.
-		diff "${truthDir}/README.txt" "${resultsDir}/README.txt" >> "${outdir}/diff.txt" || true
+		if diff "${truthDir}/README.txt" "${resultsDir}/README.txt"; then
+			printf '%s\t%s\t%s\n' "README+toolVersions:" "PASS" "" >> "${outdir}/tracker"
+
+		else
+			printf '%s\t%s\t%s\n' "README+toolVersions:" "FAIL" "Files differ" >> "${outdir}/tracker"
+			reasons+=("READMEs differ")
+		fi
 
 		#run specific validation scripts per test case.
 		if bash "${truthBaseDir}/validate.sh" \
@@ -324,32 +353,61 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 			"${truthDir}" \
 			"${outdir}"
 		then
-			echo "PASS: ${test_name}"
-	else
-			echo "FAIL: ${test_name} >> "${outdir}/diff.txt""
+			echo "validate.sh ${test_name} done"
+		else
+			reasons+=("validate.sh")
 		fi
 		# safe the test outcome in 'status' 
-		if [[ -e "${outdir}/diff.txt" ]]; then
-			echo "FAIL" > "${outdir}/status"
-		else
+		if (( ${#reasons[@]} == 0 )); then
 			echo "PASS" > "${outdir}/status"
+		else
+			echo "FAIL ${reasons[*]}" > "${outdir}/status"
 		fi
 	done
-done < "${CONFIG}"
+done 3< "${CONFIG}"
 
 # ------------------------
-# SUMMARY
+# SUMMARY REPORT
 # ------------------------
-echo "=== TEST SUMMARY ==="
+if [[ -t 1 ]]; then
+	green=$'\e[32m'; red=$'\e[31m'; reset=$'\e[0m'
+else
+	green=""; red=""; reset=""
+fi
 
-for dir in "${runDir}"/*; do
-	name=$(basename "${dir}")
+pass=0
+fail=0
+line=$(printf '%.0s-' {1..82})
 
-	if [[ -f "${dir}/status" ]]; then
-		status=$(cat "${dir}/status")
+echo "TEST REPORT  $(date '+%Y-%m-%d %H:%M')"
+echo "${line}"
+printf '%-40s %-6s %s\n' "TEST" "STATUS" "REASON"
+echo "${line}"
+
+for test_name in "${tested[@]}"; do
+	read -r status reason < "${runDir}/${test_name}/status"
+
+	if [[ "${status}" == "PASS" ]]; then
+		color="${green}"; pass=$((pass + 1))
 	else
-		status="SKIPPED"
+		color="${red}"; fail=$((fail + 1))
 	fi
 
-	printf "%-3s %s\n" "${name}" "${status}"
+	printf '%-40s %s%-6s%s %s\n' "${test_name}" "${color}" "${status}" "${reset}" "${reason}"
+	if [[ -f "${runDir}/${test_name}/tracker" ]]; then
+	while IFS=$'\t' read -r subtest sub_status sub_reason || [[ -n "${subtest}" ]]; do
+		[[ -z "${subtest}" ]] && continue
+		if [[ "${sub_status}" == "PASS" ]]; then
+			sub_color="${green}"; pass=$((pass + 1))
+		else
+			sub_color="${red}"; fail=$((fail + 1))
+		fi
+		printf ' - %-37s %s%-6s%s %s\n' "${subtest}" "${sub_color}" "${sub_status}" "${reset}" "${sub_reason}"
+	done < "${runDir}/${test_name}/tracker"
+fi
 done
+
+echo "${line}"
+echo "Total: (( ${pass}+${fail }))   PASS: ${pass}   FAIL: ${fail}"
+
+exit 0
