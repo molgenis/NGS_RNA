@@ -10,7 +10,6 @@ set -o pipefail
 #string projectResultsDir
 #string projectQcDir
 #string groupname
-#string ngsUtilsVersion
 #string ngsVersion
 #list sequencingStartDate
 #list sequencer
@@ -32,8 +31,7 @@ set -o pipefail
 #list externalFastQ_1
 #list externalFastQ_2
 
-module load "${ngsUtilsVersion}"
-module list
+
 
 #
 # Create project dirs.
