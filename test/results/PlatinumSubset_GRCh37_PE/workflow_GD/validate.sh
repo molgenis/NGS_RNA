@@ -4,7 +4,7 @@ set -euo pipefail
 RESULTSDIR="${1}"
 TRUTHDIR="${2}"
 OUTDIR="${3}"
-PROJECT="${4}"
+
 failed=0
 
 test_name=$(basename ${OUTDIR})
@@ -22,7 +22,7 @@ fi
 # compare GATK Variants files.
 module load ngs-utils
 
-"${EBROOTNGSMINUTILS}/bin/vcf-compare_2.0.sh" -1 "${TRUTHDIR}/variants/${test_name}.variant.calls.genotyped.vcf.gz" -2 "${RESULTSDIR}/variants/${PROJECT}.variant.calls.genotyped.vcf.gz" -o "${OUTDIR}"
+"${EBROOTNGSMINUTILS}/bin/vcf-compare_2.0.sh" -1 "${TRUTHDIR}/variants/${test_name}.variant.calls.genotyped.vcf.gz" -2 "${RESULTSDIR}/variants/${test_name}.variant.calls.genotyped.vcf.gz" -o "${OUTDIR}"
 if grep -q 'TP rate: 100.00%' "${OUTDIR}/vcfStats.txt"
 then
 	printf '%s\t%s\t%s\n' "vcf-compare variants:" "PASS" "" >> "${OUTDIR}/tracker"
