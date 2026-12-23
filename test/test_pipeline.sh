@@ -208,7 +208,7 @@ perl -pi -e 's|--time=16:00:00|--time=05:59:00|' *.sh
 perl -pi -e 's|--time=23:00:00|--time=05:59:00|' *.sh
 perl -pi -e 's|--time=23:59:00|--time=05:59:00|' *.sh
 
-sh submit.sh --qos=leftover
+sh submit.sh
 
 # wait until pipeline is finished with a max op 35 min runtime.
 checkIfFinished "${_projectName}"
