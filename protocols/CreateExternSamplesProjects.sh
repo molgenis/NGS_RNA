@@ -31,8 +31,6 @@ set -o pipefail
 #list externalFastQ_1
 #list externalFastQ_2
 
-
-
 #
 # Create project dirs.
 #
