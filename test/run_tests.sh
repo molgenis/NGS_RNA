@@ -364,7 +364,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 			echo "FAIL ${reasons[*]}" > "${outdir}/status"
 		fi
 	done
-done 3< "${CONFIG}"
+done < "${CONFIG}"
 
 # ------------------------
 # SUMMARY REPORT
@@ -408,6 +408,6 @@ fi
 done
 
 echo "${line}"
-echo "Total: (( ${pass}+${fail }))   PASS: ${pass}   FAIL: ${fail}"
+echo "Total: $(( pass + fail ))   PASS: ${pass}   FAIL: ${fail}"
 
 exit 0
