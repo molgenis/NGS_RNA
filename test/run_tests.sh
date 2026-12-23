@@ -350,7 +350,9 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		if bash "${truthBaseDir}/validate.sh" \
 			"${resultsDir}" \
 			"${truthDir}" \
-			"${outdir}"
+			"${outdir}" \
+			"${name}"
+
 		then
 			echo "validate.sh ${test_name} done"
 		else
