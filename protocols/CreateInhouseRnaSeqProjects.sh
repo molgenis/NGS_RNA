@@ -10,7 +10,6 @@ set -o pipefail
 #string projectResultsDir
 #string projectQcDir
 #string groupname
-#string ngsUtilsVersion
 #string ngsVersion
 #list sequencingStartDate
 #list sequencer
@@ -32,7 +31,6 @@ set -o pipefail
 #list lane
 
 module load "${ngsVersion}"
-module load "${ngsUtilsVersion}"
 module list
 
 #
