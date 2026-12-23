@@ -202,6 +202,7 @@ bash CreateExternSamplesProjects_0.sh
 cd "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/"
 
 # reduce runtime
+perl -pi -e 's|mem 40gb|mem 10gb|' *.sh
 perl -pi -e 's|mem 60gb|mem 40gb|' *.sh
 perl -pi -e 's|-ERC GVCF|-L 1 -L 15 -L 16 -L 2 -L 22 -L 3 -L 4 -L 5 -L 6 -L 8 \\\n  -ERC GVCF|' s*_GatkHaplotypeCallerGvcf_*.sh
 perl -pi -e 's|--time=16:00:00|--time=05:59:00|' *.sh

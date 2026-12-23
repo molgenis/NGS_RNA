@@ -329,12 +329,12 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 
 		# General check if all files if thruthDir are also in outputDir.
 		if [[ ! -d "${resultsDir}" ]]; then
-			reasons+=("No results")
+			reasons+=("No results,")
 		elif differ=$(diff <(echo "${truthList}") <(echo "${resultslist}")); then
 			printf '%s\t%s\t%s\n' "OutputDir-compare:" "PASS" "" > "${outdir}/tracker"
 		else
 			printf '%s\t%s\t%s\n' "OutputDir-compare:" "FAIL" "Results directories are different" > "${outdir}/tracker"
-			reasons+=("OutputDir-compare")
+			reasons+=("OutputDir-compare,")
 		fi
 
 		# Diff README (with all pipeline version) remained the same.
@@ -343,7 +343,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 
 		else
 			printf '%s\t%s\t%s\n' "README+toolVersions:" "FAIL" "Files differ" >> "${outdir}/tracker"
-			reasons+=("READMEs differ")
+			reasons+=("READMEs differ,")
 		fi
 
 		#run specific validation scripts per test case.
@@ -356,7 +356,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		then
 			echo "validate.sh ${test_name} done"
 		else
-			reasons+=("validate.sh")
+			reasons+=("validate.sh error")
 		fi
 		# safe the test outcome in 'status'
 		if (( ${#reasons[@]} == 0 )); then
