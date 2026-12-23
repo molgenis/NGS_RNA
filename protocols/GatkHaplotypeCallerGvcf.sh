@@ -1,5 +1,5 @@
 set -o pipefail
-#MOLGENIS walltime=23:59:00 mem=20gb ppn=8 nodes=1
+#MOLGENIS walltime=23:59:00 mem=20gb ppn=4 nodes=1
 
 #string gatkVersion
 #string tempTmpDir
@@ -33,6 +33,7 @@ gatk --java-options "-XX:ParallelGCThreads=1 -Djava.io.tmpdir=${tempTmpDir} -Xmx
 -R "${indexFile}" \
 -I "${bqsrBam}" \
 --dbsnp "${dbsnpVcf}" \
+--native-pair-hmm-threads 4 \
 -ERC GVCF \
 -O "${tmpGatkHaplotypeCallerGvcf}"
 

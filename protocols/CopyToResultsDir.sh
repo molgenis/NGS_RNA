@@ -106,12 +106,12 @@ mkdir -p "${projectResultsDir}/qcmetrics"
 		echo "Skip insertSizeMetrics. seqType is: ${seqType}"
 	fi
 
-	GenotypedVariantData=$(find "${projectJobsDir}" -maxdepth 1 -mindepth 1 -type f -name "*genotyped.vcf*")
-	DESeq2data=$(find "${projectJobsDir}" -maxdepth 1 -mindepth 1 -type f -name "*DE*")
-	LeafcutterData=$(find "${projectJobsDir}" -maxdepth 1 -mindepth 1 -type f -name "*Leafcutter*")
-	HTSeqData=$(find "${projectJobsDir}" -maxdepth 1 -mindepth 1 -type f -name "*HTSeq*")
-	featureCountsData=$(find "${projectJobsDir}" -maxdepth 1 -mindepth 1 -type f -name "*featureCounts*")
-	maeData=$(find "${projectJobsDir}" -maxdepth 1 -mindepth 1 -type f -name "*_mae_report.html")
+	GenotypedVariantData=$(find "${intermediateDir}" -maxdepth 1 -mindepth 1 -type f -name "*genotyped.vcf*")
+	DESeq2data=$(find "${intermediateDir}" -maxdepth 1 -mindepth 1 -type f -name "*.DE.*")
+	LeafcutterData=$(find "${intermediateDir}" -maxdepth 1 -mindepth 1 -type f -name "*Leafcutter*")
+	HTSeqData=$(find "${intermediateDir}" -maxdepth 1 -mindepth 1 -type f -name "*HTSeq*")
+	featureCountsData=$(find "${intermediateDir}" -maxdepth 1 -mindepth 1 -type f -name "*featureCounts*")
+	maeData=$(find "${intermediateDir}" -maxdepth 1 -mindepth 1 -type f -name "*_mae_report.html")
 	
 	if [[ "${GenotypedVariantData}" -eq '0' ]]
 	then

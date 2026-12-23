@@ -1,2 +1,4 @@
 Sample	pe_sense	pe_antisense	failed
-stranded	0.505	0.4841	0.0109
+SRR15529062.strandedness	0.5082	0.4818	0.01
+SRR15529064.strandedness	0.4997	0.4796	0.0207
+SRR15529069.strandedness	0.505	0.4841	0.0109

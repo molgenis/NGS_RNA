@@ -1,7 +1,7 @@
-Sample	Samtools_mqc-generalstats-samtools-flagstat_total	Samtools_mqc-generalstats-samtools-mapped_passed	RSeQC_mqc-generalstats-rseqc-TIN_stdev	RSeQC_mqc-generalstats-rseqc-TIN_median	Picard_mqc-generalstats-picard-PCT_RIBOSOMAL_BASES	Picard_mqc-generalstats-picard-PCT_MRNA_BASES	Picard_mqc-generalstats-picard-PCT_PF_READS_ALIGNED	Picard_mqc-generalstats-picard-summed_median	Picard_mqc-generalstats-picard-summed_mean	STAR_mqc-generalstats-star-uniquely_mapped_percent	STAR_mqc-generalstats-star-uniquely_mapped
-SRR15529062	49664	49658	7.095703961279554	40.200718250565465		93.4704	0.999878	1986	4289.135135	99.31	24495.0
-SRR15529062._STARpass1										99.53	24549.0
-SRR15529064	45244	45242	17.5124929618977	38.7381511832403		85.2294	0.999956	414	1995.939584	99.56	22418.0
-SRR15529064._STARpass1										99.66	22440.0
-SRR15529069	60942	60938	7.5614255794427905	39.294632171327535		94.833	0.999934	1980	4140.169924	99.25	30009.0
-SRR15529069._STARpass1										99.63	30124.0
+Sample	rseqc_tin-TIN_stdev	rseqc_tin-TIN_median	picard_insertsizemetrics-summed_median	picard_insertsizemetrics-summed_mean	picard_rnaseqmetrics-PCT_RIBOSOMAL_BASES	picard_rnaseqmetrics-PCT_MRNA_BASES	samtools_flagstat-flagstat_total	samtools_flagstat-mapped_passed	samtools_flagstat-mapped_passed_pct	star-total_reads	star-mapped	star-mapped_percent	star-uniquely_mapped	star-uniquely_mapped_percent	star-multimapped
+SRR15529062	7.09887456933069	40.19482406252274	1986	4289.135135	NA	93.4704	0.049664	0.049658	99.99	0.024665	0.024662	99.99000000000001	0.024495	99.31	0.000167
+SRR15529062._STARpass1										0.024665	0.024662	99.99	0.024548999999999998	99.53	0.000113
+SRR15529064	17.53708885157166	38.7277426179655	414	1995.939584	NA	85.2294	0.045244	0.045242	100.0	0.022517	0.022515999999999998	100.0	0.022418	99.56	9.8e-05
+SRR15529064._STARpass1										0.022517	0.022515	99.99	0.022439999999999998	99.66	7.5e-05
+SRR15529069	7.562233194818482	39.28611014724267	1980	4140.169924	NA	94.833	0.060941999999999996	0.060938	99.99	0.030237	0.030234999999999998	100.0	0.030008999999999997	99.25	0.000226
+SRR15529069._STARpass1										0.030237	0.030234999999999998	100.0	0.030123999999999998	99.63	0.000111
