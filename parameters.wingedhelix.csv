@@ -15,7 +15,6 @@ tempTmpDir,${tmpDataDir}/tmp/processing
 toolchain,foss-2022a
 GCCcoreVersion,GCCcore-11.3.0
 jdkVersion,Java/11-LTS
-ngsUtilsVersion,ngs-utils/22.10.1
 fastqcVersion,FastQC/0.11.9-Java-11-LTS
 samtoolsVersion,SAMtools/1.16.1-${GCCcoreVersion}
 bedToolsVersion,BEDTools/2.30.0-${GCCcoreVersion}
@@ -35,7 +34,7 @@ trimGaloreVersion,TrimGalore/0.6.7-${GCCcoreVersion}
 rSeQCVersion,RSeQC/3.0.1-${GCCcoreVersion}-Python-3.10.4
 outriderVersion,outrider_latest.sif
 leafcutterVersion,leafcutter_0.2.10.sif
-maeSif,mae.sif
+maeSif,mae.sif 
 reportSif,report.sif
 fraser_outriderSif,fraser_outrider.sif
 rMATsVersion,rmats_v4.1.2.sif
