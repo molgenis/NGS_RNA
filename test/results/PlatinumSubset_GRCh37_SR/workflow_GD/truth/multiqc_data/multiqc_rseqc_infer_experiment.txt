@@ -1,2 +1,4 @@
 Sample	se_sense	se_antisense	failed
-stranded	0.5104	0.4805	0.0091
+SRR15529062.strandedness	0.5121	0.4788	0.0091
+SRR15529064.strandedness	0.5063	0.4764	0.0174
+SRR15529069.strandedness	0.5104	0.4805	0.0091

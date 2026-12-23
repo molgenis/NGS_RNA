@@ -1,0 +1,4 @@
+Sample	Sense	Antisense	Undetermined
+SRR15529062.strandedness	51.21	47.88	0.91
+SRR15529064.strandedness	50.629999999999995	47.64	1.7399999999999998
+SRR15529069.strandedness	51.04	48.05	0.91

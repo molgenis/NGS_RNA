@@ -1,0 +1,4 @@
+Sample	Overlapping Genes	No Feature	Ambiguous Features	Multimapping	Unmapped
+SRR15529062	22903.0	1429.0	172.0	118.0	43.0
+SRR15529064	19067.0	3024.0	262.0	120.0	44.0
+SRR15529069	28356.0	1411.0	236.0	165.0	69.0
