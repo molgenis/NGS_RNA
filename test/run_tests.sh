@@ -61,10 +61,10 @@ Options:
 
 Examples:
 	# Run all tests
-	./run_tests.sh
+	./run_tests.sh -p NR
 
 	# Run only STAR workflow
-	./run_tests.sh -w STAR or GD
+	./run_tests.sh -p NR -w workflow_STAR or workflow_GD
 
 	# Run specific tests
 	./run_tests.sh -t	( PlatinumSubset_GRCh37_PE, PlatinumSubset_GRCh38_PE, PlatinumSubset_GRCh37_SR PlatinumSubset_GRCh38_SR )
@@ -180,10 +180,10 @@ function prepareEnv() {
 	# EXTRA STEP TO GET THE DATA ON THE MACHINE
 	cd "${workDir}"
 	git clone https://github.com/molgenis/NGS_RNA.git
-	
+
 	# COPY DATA TO PIPELINEFOLDER
 	cd "${pipelineDir}"
-	
+
 	##Fetch PULLREQUEST from repo and merge with clone
 	git fetch --tags --progress https://github.com/molgenis/NGS_RNA/ +refs/pull/*:refs/remotes/origin/pr/*
 	COMMIT=$(git rev-parse refs/remotes/origin/pr/"${PULLREQUEST}"/merge^{commit})
@@ -221,7 +221,7 @@ function print_status() {
 	for jobid in "${!JOBID_TO_TEST[@]}"; do
 		test_name="${JOBID_TO_TEST[$jobid]}"
 		slurm_state="$(get_slurm_state "${jobid}" || echo UNKNOWN)"
-		
+
 		printf "%-40s %-10s\n" \
 			"${test_name}:" "${slurm_state}"
 
@@ -275,7 +275,6 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		--pipeline "${pipelineDir}")
 
 		JOBID_TO_TEST["${jobid}"]="${test_name}"
-		
 	done
 done < "${CONFIG}"
 
@@ -303,7 +302,7 @@ done
 # ------------------------
 echo "=== COMPARING RESULTS ==="
 
-while read -r name sheet truth || [[ -n "$name" ]]; do	
+while read -r name sheet truth || [[ -n "$name" ]]; do
 	[[ "${name}" =~ ^#.*$ || -z "${name}" ]] && continue
 
 	for wf in "${workflows[@]}"; do
@@ -357,7 +356,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		else
 			reasons+=("validate.sh")
 		fi
-		# safe the test outcome in 'status' 
+		# safe the test outcome in 'status'
 		if (( ${#reasons[@]} == 0 )); then
 			echo "PASS" > "${outdir}/status"
 		else
