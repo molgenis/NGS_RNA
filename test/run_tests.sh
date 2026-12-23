@@ -338,11 +338,11 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		fi
 
 		# Diff README (with all pipeline version) remained the same.
-		if diff "${truthDir}/README.txt" "${resultsDir}/README.txt"; then
+		if diff -q "${truthDir}/README.txt" "${resultsDir}/README.txt"; then
 			printf '%s\t%s\t%s\n' "README+toolVersions:" "PASS" "" >> "${outdir}/tracker"
 
 		else
-			printf '%s\t%s\t%s\n' "README+toolVersions:" "FAIL" "Files differ" >> "${outdir}/tracker"
+			printf '%s\t%s\t%s\n' "README+toolVersions:" "FAIL" "Changed" >> "${outdir}/tracker"
 			reasons+=("READMEs differ,")
 		fi
 
