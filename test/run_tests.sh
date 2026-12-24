@@ -144,7 +144,7 @@ function contains() {
 
 #get fileList for results dir, exclude fastqs and bams.
 function list_files() {
-	(cd "${1}" && find . \( -name alignment -o -name fastqs -o -name fastqc \) -prune -o ! -type d -print | sort)
+	(cd "${1}" && find . \( -name alignment -o -name fastqc \) -prune -o ! -type d -print | sort)
 }
 
 function get_slurm_state() {
