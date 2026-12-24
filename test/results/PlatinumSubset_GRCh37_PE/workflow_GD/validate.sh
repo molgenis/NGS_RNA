@@ -22,7 +22,7 @@ fi
 # Pipeline finished notify log check
 TMPROOT="${OUTDIR%%/projects/*}"
 
-if [[ -e "${TMPROOT}/logs/${test_name}/logs/run01.pipeline.finished" ]]
+if [[ -e "${TMPROOT}/logs/${test_name}/run01.pipeline.finished" ]]
 then
 	printf '%s\t%s\t%s\n' "Pipeline finished notify log:" "PASS" "" >> "${OUTDIR}/tracker"
 else
