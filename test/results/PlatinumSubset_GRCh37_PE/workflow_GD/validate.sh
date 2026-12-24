@@ -20,7 +20,7 @@ else
 fi
 
 # Pipeline finished notify log check
-TMPROOT="${OUTDIR%%/projects/*}"
+TMPROOT="${OUTDIR%%/tmp/NGS_RNA/*}"
 
 if [[ -e "${TMPROOT}/logs/${test_name}/run01.pipeline.finished" ]]
 then
