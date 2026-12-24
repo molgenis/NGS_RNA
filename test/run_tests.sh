@@ -6,6 +6,7 @@ set -euo pipefail
 # ------------------------
 declare -a workflows=("workflow_STAR.csv" "workflow_GD.csv")
 declare -A JOBID_TO_TEST
+local constraint
 
 host=$(hostname -s)
 
@@ -17,6 +18,7 @@ elif [[ "${host}" == "hyperchicken" ]]
 then
 	tmpdirectory="tmp09" # "${2}"
 	prm="prm08"
+	constraint="--constraint=${prm}"
 else
 	echo "No valid host to run Jenkins."
 	exit 1
@@ -113,6 +115,14 @@ while [[ $# -gt 0 ]]; do
 			;;
 	esac
 done
+
+if [[ -z "${PULLREQUEST:-}" ]]
+then
+    echo "Error: -p/--pullrequestid is required." >&2
+    print_help
+    exit 1
+fi
+
 
 # split comma-separated lists
 IFS=',' read -r -a TEST_LIST <<< "${FILTER_TESTS}"
@@ -254,7 +264,8 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		prepareTestDir "${test_name}"
 
 		echo "Submitting ${test_name}"
-		echo "sbatch --parsable \
+		echo "sbatch ${constraint} --parsable \
+		"${constraint}" \
 		--job-name="${test_name}" \
 		--output=${outdir}/%x-%j.out \
 		--error=${outdir}/%x-%j.err \
@@ -265,6 +276,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		--pipeline ${pipelineDir}"
 
 		jobid=$(sbatch --parsable \
+		"${constraint}" \
 		--job-name="${test_name}" \
 		--output="${outdir}/%x-%j.out" \
 		--error="${outdir}/%x-%j.err" \
@@ -294,7 +306,7 @@ while true; do
 
 	print_status
 	[[ "${running}" -eq 0 ]] && break
-	sleep 10
+	sleep 20
 done
 
 # ------------------------
@@ -317,7 +329,7 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 		resultsDir="${projectsDir}/${test_name}/run01/results/"
 		truthBaseDir="${pipelineDir}/test/results/${name}/${wf_name}"
 		truthDir="${pipelineDir}/test/results/${name}/${wf_name}/truth"
-		reasons+=()
+		reasons=()
 		tested+=("${test_name}")
 
 		mkdir -p "${outdir}"
@@ -378,7 +390,7 @@ fi
 
 pass=0
 fail=0
-line=$(printf '%.0s-' {1..82})
+line=$(printf '%.0s-' {1..100})
 
 echo "TEST REPORT  $(date '+%Y-%m-%d %H:%M')"
 echo "${line}"
@@ -406,6 +418,8 @@ for test_name in "${tested[@]}"; do
 		printf ' - %-37s %s%-6s%s %s\n' "${subtest}" "${sub_color}" "${sub_status}" "${reset}" "${sub_reason}"
 	done < "${runDir}/${test_name}/tracker"
 fi
+	echo
+	echo "${line}"
 done
 
 echo "${line}"
