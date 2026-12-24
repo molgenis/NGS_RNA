@@ -142,9 +142,9 @@ function checkIfFinished(){
 		minutes=$((minutes+1))
 
 		count=$((count+1))
-		if [[ "${count}" -ge 60 ]]
+		if [[ "${count}" -ge 80 ]]
 		then
-			log "the test was not finished within 60 minutes, let's kill it"
+			log "the test was not finished within 80 minutes, let's kill it"
 				for i in "/groups/${GROUP}/${TMP}/projects/NGS_RNA/${_projectName}/run01/jobs/s"*".sh"
 			do
 				if [[ ! -f "${i}.finished" ]]
