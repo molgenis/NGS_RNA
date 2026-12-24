@@ -118,9 +118,9 @@ done
 
 if [[ -z "${PULLREQUEST:-}" ]]
 then
-    echo "Error: -p/--pullrequestid is required." >&2
-    print_help
-    exit 1
+	echo "Error: -p/--pullrequestid is required." >&2
+	print_help
+	exit 1
 fi
 
 
