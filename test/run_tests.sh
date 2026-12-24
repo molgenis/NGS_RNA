@@ -6,7 +6,7 @@ set -euo pipefail
 # ------------------------
 declare -a workflows=("workflow_STAR.csv" "workflow_GD.csv")
 declare -A JOBID_TO_TEST
-local constraint
+constraint=''
 
 host=$(hostname -s)
 
@@ -17,7 +17,7 @@ then
 elif [[ "${host}" == "hyperchicken" ]]
 then
 	tmpdirectory="tmp09" # "${2}"
-	prm="prm08"
+	prm="prm09"
 	constraint="--constraint=${prm}"
 else
 	echo "No valid host to run Jenkins."
