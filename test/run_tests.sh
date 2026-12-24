@@ -346,15 +346,17 @@ while read -r name sheet truth || [[ -n "$name" ]]; do
 			printf '%s\t%s\t%s\n' "OutputDir-compare:" "PASS" "" > "${outdir}/tracker"
 		else
 			printf '%s\t%s\t%s\n' "OutputDir-compare:" "FAIL" "Results directories are different" > "${outdir}/tracker"
+			printf '%s\n' "${differ}" > "${outdir}/outputdir-compare.diff"
 			reasons+=("OutputDir-compare,")
 		fi
 
 		# Diff README (with all pipeline version) remained the same.
-		if diff -q "${truthDir}/README.txt" "${resultsDir}/README.txt"; then
+		if  differ=$(diff -q "${truthDir}/README.txt" "${resultsDir}/README.txt"); then
 			printf '%s\t%s\t%s\n' "README+toolVersions:" "PASS" "" >> "${outdir}/tracker"
 
 		else
 			printf '%s\t%s\t%s\n' "README+toolVersions:" "FAIL" "Changed" >> "${outdir}/tracker"
+			printf '%s\n' "${differ}" > "${outdir}/README-compare.diff"
 			reasons+=("READMEs differ,")
 		fi
 
